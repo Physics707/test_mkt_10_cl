@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Тест по физике — Основы МКТ газов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Inter', sans-serif;
+      color: #e0e0e0;
+    }
+    .neon-text {
+      color: #00ffff;
+      text-shadow:
+        0 0 5px #00ffff,
+        0 0 10px #00ffff,
+        0 0 20px #00ffff;
+    }
+    .neon-border {
+      box-shadow:
+        0 0 5px #00ffff,
+        0 0 10px #00ffff,
+        0 0 20px #00ffff;
+      border: 1px solid #00ffff;
+    }
+    .neon-selected {
+      background-color: #083344;
+      border-color: #00ffff;
+      box-shadow:
+        0 0 5px #00ffff,
+        0 0 10px #00ffff;
+    }
+    .neon-next {
+      background: linear-gradient(45deg, #00ffff, #00ccff);
+      color: #000;
+      font-weight: bold;
+      box-shadow:
+        0 0 5px #00ffff,
+        0 0 10px #00ffff,
+        0 0 20px #00ffff;
+    }
+    .neon-next:hover:not(:disabled) {
+      background: linear-gradient(45deg, #00ccff, #00aaff);
+      transform: scale(1.03);
+    }
+    .neon-next:disabled {
+      opacity: 0.5;
+      transform: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+  <!-- Начальный экран -->
+  <div id="start-screen" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <h1 class="text-3xl font-bold mb-6">Учитель физики: Кунгозин Даулет Багдашұлы</h1>
+    <input type="text" id="student-name" placeholder="ФИ учащегося" class="w-full max-w-md p-3 mb-4 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-400" required />
+    
+    <select id="class-select" class="w-full max-w-md p-3 mb-4 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+      <option value="">Выберите класс</option>
+      <option value="10Б">10Б</option>
+      <option value="10Г">10Г</option>
+      <option value="10Д">10Д</option>
+    </select>
+
+    <select id="variant-select" class="w-full max-w-md p-3 mb-4 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+      <option value="">Выберите вариант</option>
+      <option value="1">Вариант 1</option>
+      <option value="2">Вариант 2</option>
+    </select>
+
+    <div class="mb-6 text-left max-w-md bg-gray-800 p-4 rounded text-sm border-l-4 border-cyan-400">
+      <p><strong>⚠️ Дисклеймер:</strong> При сворачивании вкладки или переключении на другое приложение тест <strong>автоматически завершится</strong> и будет засчитан как одна попытка. На каждый вопрос — <strong>1.5 минуты</strong>. Ответы не показываются до окончания теста.</p>
+    </div>
+
+    <button id="start-btn" class="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-semibold transition-all duration-300 neon-border disabled:opacity-50" disabled>
+      Начать тест
+    </button>
+  </div>
+
+  <!-- Тест -->
+  <div id="test-screen" class="hidden min-h-screen p-6">
+    <div class="flex justify-between items-center mb-6">
+      <div id="timer" class="text-xl font-mono neon-text">1:30</div>
+      <div>Вопрос <span id="current-q">1</span> из 10</div>
+    </div>
+    <div id="question" class="text-2xl mb-6"></div>
+    <div id="answers" class="space-y-4 mb-8"></div>
+    <button id="next-btn" class="px-6 py-3 w-full font-semibold rounded disabled:opacity-50" disabled>
+      Далее
+    </button>
+  </div>
+
+  <!-- Результат -->
+  <div id="result-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <h2 class="text-3xl font-bold mb-6 neon-text">Результаты теста</h2>
+    <div id="result-info" class="text-xl mb-6 space-y-2"></div>
+    <div class="text-sm text-gray-300 mb-6">Это ваша <span id="attempt-count">1</span>-я попытка.</div>
+    <button id="restart-btn" class="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-semibold transition-all duration-300 neon-border">
+      Пройти заново
+    </button>
+  </div>
+
+  <script>
+    // === ДАННЫЕ ТЕСТА ===
+    const testVariants = {
+      1: [
+        { q: "Какова физическая природа температуры в МКТ?", a: ["Мера средней кинетической энергии поступательного движения молекул", "Мера внутренней энергии тела", "Мера скорости молекул", "Мера количества теплоты"], correct: 0 },
+        { q: "Какая формула связывает давление и среднюю кинетическую энергию в МКТ?", a: ["p = (2/3)nĒₖ", "p = (3/2)nĒₖ", "p = nĒₖ", "p = (1/2)nĒₖ"], correct: 0 },
+        { q: "Что означает концентрация молекул n?", a: ["Число молекул в 1 м³", "Масса всех молекул в 1 м³", "Объём, занимаемый 1 молем газа", "Средняя скорость молекул"], correct: 0 },
+        { q: "Как изменится давление идеального газа, если среднюю кинетическую энергию молекул увеличить в 2 раза при постоянной концентрации?", a: ["Увеличится в 2 раза", "Уменьшится в 2 раза", "Не изменится", "Увеличится в 4 раза"], correct: 0 },
+        { q: "Какова размерность постоянной Больцмана k?", a: ["Дж/К", "К/Дж", "моль/К", "кг·м/с²"], correct: 0 },
+        { q: "Какое утверждение верно для идеального газа?", a: ["Молекулы не взаимодействуют, кроме упругих столкновений", "Молекулы имеют значительный объём", "Молекулы притягиваются на расстоянии", "Температура не связана с движением молекул"], correct: 0 },
+        { q: "Что описывает уравнение p = nkT?", a: ["Связь давления, концентрации и температуры для идеального газа", "Закон сохранения энергии", "Уравнение состояния реального газа", "Закон Бойля-Мариотта"], correct: 0 },
+        { q: "Найдите среднюю кинетическую энергию молекул газа при T = 400 К.", a: ["8.28 × 10⁻²¹ Дж", "1.38 × 10⁻²¹ Дж", "4.14 × 10⁻²¹ Дж", "6.21 × 10⁻²¹ Дж"], correct: 0 },
+        { q: "Давление газа 1.2 × 10⁵ Па, концентрация 3 × 10²⁵ м⁻³. Найдите Ēₖ.", a: ["6 × 10⁻²¹ Дж", "4 × 10⁻²¹ Дж", "8 × 10⁻²¹ Дж", "2 × 10⁻²¹ Дж"], correct: 0 },
+        { q: "При какой температуре Ēₖ = 3.105 × 10⁻²¹ Дж?", a: ["150 К", "300 К", "450 К", "600 К"], correct: 0 }
+      ],
+      2: [
+        { q: "Что такое средняя кинетическая энергия поступательного движения молекул?", a: ["Энергия, связанная с движением молекул в пространстве", "Энергия вращения молекул", "Потенциальная энергия молекул", "Теплота сгорания вещества"], correct: 0 },
+        { q: "Какова формула для основного уравнения МКТ через массу молекулы?", a: ["p = (1/3)nm₀v̄²", "p = nm₀v̄²", "p = (2/3)nm₀v̄²", "p = (1/2)nm₀v̄²"], correct: 0 },
+        { q: "Как влияет увеличение температуры на среднюю кинетическую энергию молекул?", a: ["Ēₖ увеличивается пропорционально T", "Ēₖ уменьшается", "Ēₖ не зависит от T", "Ēₖ увеличивается пропорционально T²"], correct: 0 },
+        { q: "Если концентрацию молекул уменьшить в 3 раза, как изменится давление при постоянной T?", a: ["Уменьшится в 3 раза", "Увеличится в 3 раза", "Не изменится", "Уменьшится в 9 раз"], correct: 0 },
+        { q: "Чему равна постоянная Больцмана k?", a: ["1.38 × 10⁻²³ Дж/К", "8.31 Дж/(моль·К)", "6.02 × 10²³ моль⁻¹", "9.8 м/с²"], correct: 0 },
+        { q: "Какой параметр определяет «горячесть» газа в МКТ?", a: ["Температура", "Давление", "Объём", "Масса"], correct: 0 },
+        { q: "Как связаны Ēₖ и T?", a: ["Ēₖ = (3/2)kT", "Ēₖ = kT", "Ēₖ = (2/3)kT", "Ēₖ = (1/2)kT"], correct: 0 },
+        { q: "Найдите Ēₖ при T = 200 К.", a: ["4.14 × 10⁻²¹ Дж", "2.07 × 10⁻²¹ Дж", "6.21 × 10⁻²¹ Дж", "8.28 × 10⁻²¹ Дж"], correct: 0 },
+        { q: "Давление газа 8 × 10⁴ Па, n = 2 × 10²⁵ м⁻³. Найдите Ēₖ.", a: ["6 × 10⁻²¹ Дж", "4 × 10⁻²¹ Дж", "8 × 10⁻²¹ Дж", "2 × 10⁻²¹ Дж"], correct: 0 },
+        { q: "При какой температуре Ēₖ = 2.07 × 10⁻²¹ Дж?", a: ["100 К", "200 К", "300 К", "400 К"], correct: 0 }
+      ]
+    };
+
+    // === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ===
+    let studentName = '';
+    let selectedClass = '';
+    let selectedVariant = '';
+    let currentQuestionIndex = 0;
+    let userAnswers = [];
+    let timer;
+    let timeLeft = 90; // 1.5 минуты = 90 секунд
+    let attempts = 1;
+    let isTestActive = false;
+
+    // === DOM ЭЛЕМЕНТЫ ===
+    const startScreen = document.getElementById('start-screen');
+    const testScreen = document.getElementById('test-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const studentNameInput = document.getElementById('student-name');
+    const classSelect = document.getElementById('class-select');
+    const variantSelect = document.getElementById('variant-select');
+    const startBtn = document.getElementById('start-btn');
+    const timerDisplay = document.getElementById('timer');
+    const currentQDisplay = document.getElementById('current-q');
+    const questionDisplay = document.getElementById('question');
+    const answersContainer = document.getElementById('answers');
+    const nextBtn = document.getElementById('next-btn');
+    const resultInfo = document.getElementById('result-info');
+    const attemptCount = document.getElementById('attempt-count');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // === ИНИЦИАЛИЗАЦИЯ ===
+    [classSelect, variantSelect].forEach(el => {
+      el.addEventListener('change', checkStartButton);
+    });
+    studentNameInput.addEventListener('input', checkStartButton);
+
+    function checkStartButton() {
+      startBtn.disabled = !(studentNameInput.value.trim() && classSelect.value && variantSelect.value);
+    }
+
+    startBtn.addEventListener('click', startTest);
+
+    // === ФУНКЦИИ ТЕСТА ===
+    function startTest() {
+      studentName = studentNameInput.value.trim();
+      selectedClass = classSelect.value;
+      selectedVariant = variantSelect.value;
+      currentQuestionIndex = 0;
+      userAnswers = new Array(10).fill(null);
+      timeLeft = 90;
+      isTestActive = true;
+
+      startScreen.classList.add('hidden');
+      testScreen.classList.remove('hidden');
+
+      loadQuestion();
+      startTimer();
+      setupTabMonitoring();
+    }
+
+    function loadQuestion() {
+      const questions = testVariants[selectedVariant];
+      const q = questions[currentQuestionIndex];
+      
+      currentQDisplay.textContent = currentQuestionIndex + 1;
+      questionDisplay.textContent = q.q;
+      
+      answersContainer.innerHTML = '';
+      nextBtn.disabled = true;
+      nextBtn.classList.remove('neon-next');
+
+      q.a.forEach((answer, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full p-4 text-left bg-gray-800 rounded border border-gray-700 hover:bg-gray-700 transition';
+        btn.textContent = answer;
+        btn.addEventListener('click', () => selectAnswer(idx, btn));
+        answersContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(index, button) {
+      // Сброс выделения
+      answersContainer.querySelectorAll('button').forEach(btn => {
+        btn.classList.remove('neon-selected');
+      });
+      
+      // Выделение выбранного
+      button.classList.add('neon-selected');
+      
+      userAnswers[currentQuestionIndex] = index;
+      nextBtn.disabled = false;
+      nextBtn.classList.add('neon-next');
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      updateTimerDisplay();
+      
+      timer = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          goToNextQuestion();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      timerDisplay.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function goToNextQuestion() {
+      currentQuestionIndex++;
+      
+      if (currentQuestionIndex < 10) {
+        timeLeft = 90;
+        loadQuestion();
+        startTimer();
+      } else {
+        finishTest();
+      }
+    }
+
+    nextBtn.addEventListener('click', goToNextQuestion);
+
+    function finishTest() {
+      clearInterval(timer);
+      isTestActive = false;
+      
+      // Подсчёт баллов
+      const questions = testVariants[selectedVariant];
+      let score = 0;
+      for (let i = 0; i < 10; i++) {
+        if (userAnswers[i] === questions[i].correct) {
+          score++;
+        }
+      }
+
+      // Отображение результата
+      resultInfo.innerHTML = `
+        <div>ФИ учащегося: <strong>${studentName}</strong></div>
+        <div>Класс: <strong>${selectedClass}</strong></div>
+        <div>Вариант: <strong>${selectedVariant}</strong></div>
+        <div>Баллы: <strong>${score}</strong> из 10</div>
+      `;
+      attemptCount.textContent = attempts;
+
+      testScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+    }
+
+    // === АНТИЧИТИНГ ===
+    let blurCount = 0;
+    function setupTabMonitoring() {
+      window.addEventListener('blur', () => {
+        blurCount++;
+        if (blurCount >= 1 && isTestActive) {
+          // Автозавершение при первом сворачивании
+          clearInterval(timer);
+          isTestActive = false;
+          // Заполним оставшиеся ответы как null (неотвеченные)
+          for (let i = currentQuestionIndex; i < 10; i++) {
+            userAnswers[i] = null;
+          }
+          // Переход к результату
+          testScreen.classList.add('hidden');
+          startScreen.classList.add('hidden');
+          resultScreen.classList.remove('hidden');
+          
+          // Результат — 0 баллов, так как тест нарушен
+          resultInfo.innerHTML = `
+            <div class="text-red-400">⚠️ Тест завершён досрочно из-за сворачивания вкладки!</div>
+            <div>ФИ учащегося: <strong>${studentName}</strong></div>
+            <div>Класс: <strong>${selectedClass}</strong></div>
+            <div>Вариант: <strong>${selectedVariant}</strong></div>
+            <div>Баллы: <strong>0</strong> из 10</div>
+            <div class="text-yellow-300">Попытка засчитана.</div>
+          `;
+          attemptCount.textContent = attempts;
+          attempts++;
+        }
+      });
+    }
+
+    // === ПЕРЕЗАПУСК ===
+    restartBtn.addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      studentNameInput.value = '';
+      classSelect.value = '';
+      variantSelect.value = '';
+      startBtn.disabled = true;
+      blurCount = 0;
+    });
+  </script>
+</body>
+</html>
